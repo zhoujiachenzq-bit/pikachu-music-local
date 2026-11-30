@@ -1,0 +1,104 @@
+/* Listening tools added in the experience pass: list actions (play all, shuffle, rename, delete), the play
+   queue and the search starter. Colours come only from theme variables, so every theme dresses them itself. */
+.list-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 10px; }
+.list-actions .btn { min-height: 34px; padding: 0 14px; font-size: 13px; }
+/* Secondary buttons take the theme's control colour; a theme that styles .btn.ghost itself still wins. */
+.list-actions .btn.ghost, .queue-heading .btn.ghost { border-color: var(--line); color: var(--text); background: var(--control-bg); }
+.app-shell[data-tone] .playlist-toolbar .toolbar-delete:hover, .app-shell[data-tone] .playlist-toolbar .toolbar-delete:focus-visible { color: var(--danger); }
+/* Deleting is the one red action; it outranks every theme's primary button colour. */
+.app-shell[data-tone] .modal-card:not(.platform-panel) .modal-actions .btn.primary.danger { border-color: color-mix(in srgb, var(--danger), #000 40%); color: #fff; background: color-mix(in srgb, var(--danger), #000 40%); box-shadow: none; text-shadow: none; }
+.modal-message { margin: 4px 0 18px; color: var(--text); line-height: 1.7; }
+.modal-message strong { font-size: 16px; }
+
+.search-starter { display: grid; gap: 18px; padding: 6px 2px 10px; }
+.search-starter header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.search-starter header strong { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.link-button { padding: 4px 6px; border: 0; color: var(--muted); background: none; font: inherit; font-size: 12px; cursor: pointer; }
+.link-button:hover, .link-button:focus-visible { color: var(--brand); }
+.search-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.search-chips button { max-width: 100%; padding: 6px 12px; overflow: hidden; border: 1px solid var(--line); border-radius: 999px; color: var(--text); background: var(--control-bg); font: inherit; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.search-chips button:hover, .search-chips button:focus-visible { border-color: var(--line-strong); color: var(--brand); }
+
+.queue-panel { width: min(440px, calc(100vw - 32px)); max-height: min(640px, calc(100dvh - 48px)); display: flex; flex-direction: column; }
+.queue-source { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+.queue-now { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--hover-bg); }
+.queue-now small { color: var(--brand); font-size: 12px; }
+.queue-now strong { overflow: hidden; color: var(--text-strong); font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.queue-now span { color: var(--muted); font-size: 13px; }
+.queue-heading { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 6px; color: var(--text); }
+.queue-heading .btn { min-height: 30px; padding: 0 12px; font-size: 12px; }
+.queue-list { min-height: 0; flex: 1; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.queue-list li { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--line); cursor: grab; }
+.queue-track { min-width: 0; flex: 1; display: grid; gap: 2px; padding: 10px 4px; border: 0; color: var(--text); background: none; font: inherit; text-align: left; cursor: pointer; }
+.queue-track strong, .queue-track small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.queue-track small { color: var(--muted); font-size: 12px; }
+.queue-track:hover strong, .queue-track:focus-visible strong { color: var(--brand); }
+.queue-remove { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; color: var(--muted); background: none; cursor: pointer; }
+.queue-remove:hover, .queue-remove:focus-visible { color: var(--danger); background: var(--hover-bg); }
+.queue-empty { margin: 8px 0; color: var(--muted); font-size: 14px; }
+
+@media (max-width: 760px) {
+  .queue-backdrop { padding: 0; place-items: end stretch; }
+  .queue-panel { width: 100%; max-height: 78dvh; border-radius: 16px 16px 0 0; padding-bottom: calc(16px + var(--m-safe-bottom, 0px)); }
+  .list-actions .btn { min-height: 40px; }
+  .list-actions .btn.ghost, .queue-heading .btn.ghost { border-color: var(--m-line); color: var(--m-ink); background: var(--m-sunken); }
+  .search-starter header strong, .link-button { color: var(--m-muted); }
+  .search-chips button { padding: 8px 14px; border-color: var(--m-line); color: var(--m-ink); background: var(--m-sunken); font-size: 14px; }
+  /* Rows now carry one more button; a tighter gap keeps the title readable on narrow phones. */
+  .track-row .row-actions { gap: 2px; }
+}
+
+/* Row "more" menu. The popover sits in the app shell (fixed), outside the scrolling list. It borrows .modal-card so
+   each theme's dialog surface dresses it; the layout below overrides the dialog's size. */
+.row-actions:has(.row-more-button.active) { opacity: 1; }
+.row-menu { z-index: 80; color: var(--text); }
+.app-shell[data-tone] .row-menu-pop.modal-card { position: fixed; width: auto; min-width: 176px; max-height: none; padding: 6px; overflow: visible; border-radius: 12px; animation: none; }
+.row-menu-pop.up { transform: translateY(-100%); }
+.row-menu-items { display: grid; }
+.app-shell[data-tone] .row-menu-items button { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; color: var(--text); background: none; font: inherit; font-size: 14px; text-align: left; white-space: nowrap; cursor: pointer; }
+.app-shell[data-tone] .row-menu-items button .ui-icon { flex: none; color: var(--muted); }
+.app-shell[data-tone] .row-menu-items button:hover, .app-shell[data-tone] .row-menu-items button:focus-visible { outline: none; background: var(--hover-bg); color: var(--brand); }
+.app-shell[data-tone] .row-menu-items button:hover .ui-icon, .app-shell[data-tone] .row-menu-items button:focus-visible .ui-icon { color: currentColor; }
+.app-shell[data-tone] .row-menu-items button.danger:hover, .app-shell[data-tone] .row-menu-items button.danger:focus-visible { color: var(--danger); }
+.row-menu-backdrop { position: fixed; inset: 0; z-index: 80; display: grid; place-items: end stretch; background: rgb(0 0 0 / .38); }
+.app-shell[data-tone] .row-menu-sheet.modal-card { display: block; width: 100%; max-height: 80dvh; padding: 8px 12px calc(12px + var(--m-safe-bottom, 0px)); border-radius: 18px 18px 0 0; animation: none; }
+.app-shell[data-tone] .row-menu-sheet header { margin: 0; display: grid; gap: 2px; padding: 12px 8px 10px; border-bottom: 1px solid var(--m-line, var(--line)); }
+.app-shell[data-tone] .row-menu-sheet header strong, .app-shell[data-tone] .row-menu-sheet header small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-shell[data-tone] .row-menu-sheet header strong { font-size: 16px; }
+.app-shell[data-tone] .row-menu-sheet header small { color: var(--m-muted, var(--muted)); font-size: 13px; }
+.app-shell[data-tone] .row-menu-sheet .row-menu-items { padding: 6px 0; }
+.app-shell[data-tone] .row-menu-sheet .row-menu-items button { min-height: 50px; color: var(--m-ink, var(--text)); font-size: 15px; }
+.app-shell[data-tone] .row-menu-sheet .row-menu-items button .ui-icon { color: var(--m-muted, var(--muted)); }
+.app-shell[data-tone] .row-menu-cancel { width: 100%; min-height: 46px; border: 0; border-radius: 12px; color: var(--m-ink, var(--text)); background: var(--m-sunken, var(--hover-bg)); font: inherit; font-size: 15px; cursor: pointer; }
+
+/* Favourites: count, in-list search and sort. The search reuses .playlist-search so themes already dress it. */
+.list-count { margin-left: auto; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.list-tools { display: flex; align-items: center; gap: 8px; margin: 0 2px 8px; }
+.list-tools .playlist-search { min-width: 0; flex: 1; width: auto; margin: 0; }
+.list-sort { flex: none; height: 36px; padding: 0 28px 0 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); background: var(--control-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 11px center; font: inherit; font-size: 13px; appearance: none; cursor: pointer; }
+.list-sort:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.list-sort option { color: #222; background: #fff; }
+.list-no-match { margin: 18px 4px; color: var(--muted); font-size: 14px; text-align: center; }
+@media (max-width: 760px) {
+  .list-count, .list-no-match { color: var(--m-muted); }
+  .list-sort { height: 40px; border-color: var(--m-line); color: var(--m-ink); background-color: var(--m-sunken); font-size: 14px; }
+}
+
+/* Liked / Recent switch at the top of the favourites tab. */
+.view-switch { display: inline-flex; gap: 2px; margin: 0 2px 10px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--control-bg); }
+.view-switch button { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 14px; border: 0; border-radius: 999px; color: var(--muted); background: none; font: inherit; font-size: 13px; cursor: pointer; }
+.view-switch button:hover { color: var(--text); }
+.view-switch button.active { color: var(--text-strong, var(--text)); background: var(--hover-bg); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.view-switch button.active .ui-icon { color: var(--brand); }
+@media (max-width: 760px) {
+  .view-switch { border-color: var(--m-line); background: var(--m-sunken); }
+  .view-switch button { min-height: 36px; padding: 0 16px; color: var(--m-muted); font-size: 14px; }
+  .view-switch button.active { color: var(--m-ink); }
+}
+
+/* Playlist description: shown under the toolbar, edited with the name. */
+.playlist-description { display: -webkit-box; margin: 0 2px 10px; overflow: hidden; color: var(--muted); font-size: 13px; line-height: 1.6; white-space: pre-line; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.app-shell[data-tone] .modal-label .modal-textarea { width: 100%; min-height: 96px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 12px; color: var(--text-strong, var(--text)); background: var(--input-bg, var(--control-bg)); font: inherit; line-height: 1.6; resize: vertical; }
+.modal-counter { justify-self: end; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .playlist-description, .modal-counter { color: var(--m-muted); } .app-shell[data-tone] .modal-label .modal-textarea { color: var(--m-ink); background: var(--m-bg); border-color: var(--m-line); font-size: 16px; } }
+.app-shell[data-tone] .modal-card .modal-label + .modal-label { margin-top: 12px; }

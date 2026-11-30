@@ -176,3 +176,8 @@
 }
 @media (prefers-reduced-motion: reduce) { .skyroom-scene .skyroom-dust { animation: none !important; } }
 @media (min-width: 761px) { .app-shell[data-tone='skyroom']:not(#_) .workspace > section:is(.search-panel,.playlist-panel)::before { display: none; } }
+
+/* Desktop lyrics at a readable size; the global 15px suited the small boxed lyrics of the older layouts. */
+@media (min-width: 761px) {
+  .app-shell[data-tone='skyroom'] .stage-mode-player .lyric-line { font-size: 17px; }
+}

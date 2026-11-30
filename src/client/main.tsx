@@ -21,8 +21,9 @@ import './themeRefine.css';
 import './themePolish.css';
 import './skyroomTheme.css';
 import './pageGrounds.css';
+import './experience.css';
 
-document.documentElement.dataset.visualRelease = '0.8.1';
+document.documentElement.dataset.visualRelease = '0.8.2';
 
 if (import.meta.env.PROD && !phoneApp && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {

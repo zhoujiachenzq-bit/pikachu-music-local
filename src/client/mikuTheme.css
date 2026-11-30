@@ -136,7 +136,7 @@
   .app-shell[data-tone='miku'] .lyrics-effects { display: none; }
   .app-shell[data-tone='miku'] .lyric-line time { color: var(--brand); }
   /* Only the few lines around the playing one show; the rest fade out so the eyes and the chin stay clear */
-  .app-shell[data-tone='miku'][data-background-art='on'] .stage-mode-player .lyrics-scroll { padding-inline: 24px; -webkit-mask-image: linear-gradient(transparent 22%, #000 36%, #000 64%, transparent 80%); mask-image: linear-gradient(transparent 22%, #000 36%, #000 64%, transparent 80%); }
+  .app-shell[data-tone='miku'][data-background-art='on'] .stage-mode-player .lyrics-scroll { padding-inline: 24px; -webkit-mask-image: linear-gradient(transparent 4%, #000 16%, #000 84%, transparent 96%); mask-image: linear-gradient(transparent 4%, #000 16%, #000 84%, transparent 96%); }
   .app-shell[data-tone='miku'][data-background-art='on'] .stage-mode-player .lyric-line { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; background: none; text-shadow: none; }
   .app-shell[data-tone='miku'][data-background-art='on'] .stage-mode-player .lyric-line > span { grid-column: 1; }
   .app-shell[data-tone='miku'][data-background-art='on'] .stage-mode-player .lyric-line time { display: none; }
@@ -213,3 +213,14 @@
   .app-shell[data-tone='miku'] .mobile-mini-player { background: var(--glitch-blocks) 14px 0 / 66px 3px no-repeat, var(--m-raised); }
 }
 @media (prefers-reduced-motion: reduce) { .app-shell[data-tone='miku'] .record img { animation: none !important; } }
+
+/* More lines at once: the strips keep their look but sit closer, so the desktop stage shows six or more and the phone page about eight. */
+@media (min-width: 761px) {
+  .app-shell[data-tone='miku'][data-background-art='on'] .stage-mode-player .lyric-line { padding-block: 5px; }
+  .app-shell[data-tone='miku'][data-background-art='on'] .stage-mode-player .lyric-line:not(.active) > span { padding: 2px 8px; }
+}
+@media (max-width: 760px) {
+  .app-shell[data-tone='miku'] .lyrics.sheet-open .lyric-line { padding-block: 6px; font-size: 17px; }
+  .app-shell[data-tone='miku'] .lyrics.sheet-open .lyric-line.active { font-size: 21px; }
+  .app-shell[data-tone='miku'] .lyrics.sheet-open .lyric-line:not(.active) > span { padding: 2px 8px; }
+}

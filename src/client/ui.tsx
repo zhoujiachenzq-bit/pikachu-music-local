@@ -1,5 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react';
-import { CaretDown, SpeakerHigh, Plus, UploadSimple, X, Prohibit, DownloadSimple, Headphones, Heart, ArrowSquareIn, Playlist, Waveform, MusicNotes, SkipForward, Palette, Pause, Play, SkipBack, Repeat, RepeatOnce, MagnifyingGlass, Shuffle, Sparkle, ArrowsClockwise, Warning, MoonStars } from '@phosphor-icons/react';
+import { CaretDown, SpeakerHigh, Plus, UploadSimple, X, Prohibit, DownloadSimple, Headphones, Heart, ArrowSquareIn, Playlist, Waveform, MusicNotes, SkipForward, Palette, Pause, Play, SkipBack, Repeat, RepeatOnce, MagnifyingGlass, Shuffle, Sparkle, ArrowsClockwise, Warning, MoonStars, Queue, PencilSimple, Trash, ClockCounterClockwise, DotsThree, ListPlus } from '@phosphor-icons/react';
+import { RowMenu, type RowMenuItem } from './RowMenu';
 import { Grainient } from './Grainient';
 import { TiltSurface } from './interactionEffects';
 import type { ToneThemeId } from './visualTheme';
@@ -7,7 +8,7 @@ import type { MusicSource, RecommendedTrack, Track } from '../shared/types';
 import type { MobileSection } from './visualState';
 import { phoneApp } from './phone';
 
-export type IconName = 'add' | 'collapse' | 'backup' | 'close' | 'dislike' | 'download' | 'headphones' | 'heart' | 'import' | 'library' | 'motion' | 'music' | 'next' | 'palette' | 'pause' | 'play' | 'previous' | 'repeat' | 'repeatOne' | 'restore' | 'search' | 'shuffle' | 'sparkles' | 'sync' | 'timer' | 'volume' | 'warning';
+export type IconName = 'add' | 'collapse' | 'backup' | 'close' | 'dislike' | 'download' | 'headphones' | 'heart' | 'import' | 'library' | 'motion' | 'music' | 'next' | 'palette' | 'pause' | 'play' | 'previous' | 'repeat' | 'repeatOne' | 'restore' | 'search' | 'shuffle' | 'sparkles' | 'sync' | 'timer' | 'volume' | 'warning' | 'queue' | 'edit' | 'trash' | 'history' | 'more' | 'queueLater';
 
 const iconComponents = {
   add: Plus, collapse: CaretDown, backup: UploadSimple, close: X, dislike: Prohibit,
@@ -17,12 +18,12 @@ const iconComponents = {
   previous: SkipBack, repeat: Repeat, repeatOne: RepeatOnce, restore: DownloadSimple,
   search: MagnifyingGlass,
   shuffle: Shuffle, sparkles: Sparkle, sync: ArrowsClockwise, timer: MoonStars,
-  volume: SpeakerHigh, warning: Warning,
+  volume: SpeakerHigh, warning: Warning, queue: Queue, edit: PencilSimple, trash: Trash, history: ClockCounterClockwise, more: DotsThree, queueLater: ListPlus,
 } as const;
 
 export function Icon({ name, size = 18, filled = false }: { name: IconName; size?: number; filled?: boolean }) {
   const Glyph = iconComponents[name];
-  const solid = name === 'play' || name === 'pause' || name === 'previous' || name === 'next';
+  const solid = name === 'play' || name === 'pause' || name === 'previous' || name === 'next' || name === 'more';
   return <Glyph className="ui-icon" size={size} weight={name === 'close' ? 'regular' : solid || filled ? 'fill' : 'duotone'} aria-hidden="true"/>;
 }
 
@@ -38,9 +39,19 @@ function formatDuration(value: number) {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
-export function TrackRow({ item, active, pending, draggable, onPlay, onWarm, onFavorite, favorite, onAdd, onRemove, onDislike, reason, onDragStart, onDrop }: {
-  item: Track; active?: boolean; pending?: boolean; draggable?: boolean; favorite?: boolean; reason?: string; onPlay: () => void; onWarm?: () => void; onFavorite: (event: MouseEvent<HTMLButtonElement>) => void; onAdd?: () => void; onRemove?: () => void; onDislike?: () => void; onDragStart?: () => void; onDrop?: () => void;
+export function TrackRow({ item, active, pending, draggable, onPlay, onWarm, onFavorite, favorite, onAdd, onPlayNext, onQueue, onRemove, onDislike, reason, onDragStart, onDrop }: {
+  item: Track; active?: boolean; pending?: boolean; draggable?: boolean; favorite?: boolean; reason?: string; onPlay: () => void; onWarm?: () => void; onFavorite: (event: MouseEvent<HTMLButtonElement>) => void; onAdd?: () => void; onPlayNext?: () => void; onQueue?: () => void; onRemove?: () => void; onDislike?: () => void; onDragStart?: () => void; onDrop?: () => void;
 }) {
+  // Everything except the heart lives behind one "more" button, so rows keep the same width in every list.
+  type RowAction = RowMenuItem & { className?: string };
+  const actions: (RowAction | undefined)[] = [
+    onPlayNext ? { label: '下一首播放', icon: <Icon name="queue" size={20}/>, onSelect: onPlayNext, className: 'play-next-button' } : undefined,
+    onQueue ? { label: '加入播放队列', icon: <Icon name="queueLater" size={20}/>, onSelect: onQueue } : undefined,
+    onAdd ? { label: '加入歌单', icon: <Icon name="add" size={20}/>, onSelect: onAdd } : undefined,
+    onDislike ? { label: '不感兴趣', icon: <Icon name="dislike" size={20}/>, onSelect: onDislike } : undefined,
+    onRemove ? { label: '从歌单移除', icon: <Icon name="close" size={20}/>, onSelect: onRemove, danger: true } : undefined,
+  ];
+  const more = actions.filter((action): action is RowAction => Boolean(action));
   return <div className={`track-row ${active ? 'active' : ''} ${pending ? 'pending' : ''}`} draggable={draggable} onDragStart={onDragStart} onDragOver={event => draggable && event.preventDefault()} onDrop={onDrop}>
     <button className="track-main" onClick={onPlay} onPointerEnter={onWarm} onFocus={onWarm} title="播放">
       <span className="track-source" style={{ '--source-color': sourceColors[item.source] } as React.CSSProperties}>{sourceNames[item.source].slice(0, 1)}</span>
@@ -49,9 +60,8 @@ export function TrackRow({ item, active, pending, draggable, onPlay, onWarm, onF
     </button>
     <div className="row-actions">
       <button className={`favorite-button ${favorite ? 'active' : ''}`} aria-pressed={Boolean(favorite)} data-success-spark={!favorite} onClick={onFavorite} aria-label="收藏"><Icon name="heart" size={20} filled={favorite}/></button>
-      {onAdd && <button onClick={onAdd} aria-label="加入歌单"><Icon name="add" size={20}/></button>}
-      {onDislike && <button onClick={onDislike} aria-label="不感兴趣"><Icon name="dislike" size={20}/></button>}
-      {onRemove && <button onClick={onRemove} aria-label="移除"><Icon name="close" size={20}/></button>}
+      {more.length > 1 ? <RowMenu title={item.title} subtitle={item.artist} items={more} trigger={<Icon name="more" size={20}/>}/>
+        : more.map(action => <button key={action.label} className={action.className} onClick={action.onSelect} aria-label={action.label} title={action.label}>{action.icon}</button>)}
     </div>
   </div>;
 }
@@ -73,6 +83,8 @@ interface DailyStageProps {
   username: string;
   onAdd: (track: RecommendedTrack) => void;
   onDislike: (track: RecommendedTrack) => void;
+  onPlayNext?: (track: RecommendedTrack) => void;
+  onQueue?: (track: RecommendedTrack) => void;
   onFavorite: (track: RecommendedTrack, event: MouseEvent<HTMLButtonElement>) => void;
   onPlay: (track: RecommendedTrack) => void;
   onPlayAll: () => void;
@@ -114,7 +126,7 @@ export function DailyStage(props: DailyStageProps) {
     {loading && <div className="daily-loading"><span/><strong>{zh ? '正在刷新今日推荐' : 'Refreshing today’s rotation'}</strong></div>}
     {props.collections}
     <div className="daily-mobile-list">
-      {tracks.map(track => <TrackRow key={track.id} item={track} active={activeTrackId === track.id} pending={pendingTrackId === track.id} favorite={favoriteIds.has(track.id)} reason={track.reason} onPlay={() => props.onPlay(track)} onWarm={() => props.onWarm(track)} onFavorite={event => props.onFavorite(track, event)} onAdd={() => props.onAdd(track)} onDislike={() => props.onDislike(track)}/>) }
+      {tracks.map(track => <TrackRow key={track.id} item={track} active={activeTrackId === track.id} pending={pendingTrackId === track.id} favorite={favoriteIds.has(track.id)} reason={track.reason} onPlay={() => props.onPlay(track)} onPlayNext={props.onPlayNext && (() => props.onPlayNext?.(track))} onQueue={props.onQueue && (() => props.onQueue?.(track))} onWarm={() => props.onWarm(track)} onFavorite={event => props.onFavorite(track, event)} onAdd={() => props.onAdd(track)} onDislike={() => props.onDislike(track)}/>) }
     </div>
   </div>;
 }

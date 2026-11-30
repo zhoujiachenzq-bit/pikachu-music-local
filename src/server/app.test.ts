@@ -182,5 +182,7 @@ describe('local API integration', () => {
     expect((await app.inject({ method: 'POST', url: '/api/listening-sessions', headers: { cookie: cookieB }, payload: { ...payload, playedMs: 1 } })).statusCode).toBe(202);
     expect((await app.inject({ method: 'GET', url: '/api/listening-sessions', headers: { cookie: cookieA } })).json().sessions[0]).toMatchObject({ playedMs: 82000, completed: 1 });
     expect((await app.inject({ method: 'GET', url: '/api/listening-sessions', headers: { cookie: cookieB } })).json().sessions).toHaveLength(0);
+    expect((await app.inject({ method: 'GET', url: '/api/recent-tracks', headers: { cookie: cookieA } })).json().tracks).toMatchObject([{ id: 'qq:behavior-1', title: 'Behavior Song', playCount: 1 }]);
+    expect((await app.inject({ method: 'GET', url: '/api/recent-tracks', headers: { cookie: cookieB } })).json().tracks).toHaveLength(0);
   });
 });

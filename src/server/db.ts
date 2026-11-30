@@ -290,6 +290,13 @@ export function listFavorites(db: Db, userId: string): Track[] {
     WHERE f.user_id=? ORDER BY f.created_at DESC`).all(userId) as Record<string, unknown>[]).map(rowToTrack);
 }
 
+/** Tracks the user actually listened to (10 s or a full play), newest first, one row per track. */
+export function listRecentTracks(db: Db, userId: string, limit: number) {
+  return (db.prepare(`SELECT t.*, MAX(s.updated_at) last_played_at, COUNT(*) play_count FROM listening_sessions s JOIN tracks t ON t.id=s.track_id
+    WHERE s.user_id=? AND (s.played_ms>=10000 OR s.completed=1) GROUP BY t.id ORDER BY last_played_at DESC LIMIT ?`).all(userId, limit) as Record<string, unknown>[])
+    .map(row => ({ ...rowToTrack(row), lastPlayedAt: String(row.last_played_at), playCount: Number(row.play_count) }));
+}
+
 export function listPlaylists(db: Db, userId: string): PlaylistSummary[] {
   const rows = db.prepare(`SELECT p.*, COUNT(CASE WHEN pi.excluded=0 THEN 1 END) track_count
     FROM playlists p LEFT JOIN playlist_items pi ON pi.playlist_id=p.id

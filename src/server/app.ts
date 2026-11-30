@@ -7,7 +7,7 @@ import cookie from '@fastify/cookie';
 import fastifyStatic from '@fastify/static';
 import { z, ZodError } from 'zod';
 import type { Db } from './db.js';
-import { createDatabase, createLocalPlaylist, getPlaylist, listFavorites, listPlaylists, rowToTrack, rowToUser, transaction, upsertTrack } from './db.js';
+import { createDatabase, createLocalPlaylist, getPlaylist, listFavorites, listPlaylists, listRecentTracks, rowToTrack, rowToUser, transaction, upsertTrack } from './db.js';
 import { clearSessionCookie, createSession, createUserId, getSessionUser, hashPassword, requireUser, revokeToken, SESSION_COOKIE, setSessionCookie, verifyPassword } from './auth.js';
 import { createImportJob, createSyncJob, getImportJob, listImportJobs, recoverImportJobs, retryImportJob, runImportJob } from './imports.js';
 import { resolvePlaylistInput, resolveTimedLyric, resolveTrackWithFallback, searchAll, SourceError } from './sources.js';
@@ -334,6 +334,11 @@ export async function createApp(options: AppOptions = {}): Promise<FastifyInstan
     const { limit } = z.object({ limit: z.coerce.number().int().min(1).max(200).default(50) }).parse(request.query);
     return { sessions: db.prepare(`SELECT id,track_id trackId,context_type contextType,context_id contextId,actual_source actualSource,started_at startedAt,updated_at updatedAt,played_ms playedMs,duration_ms durationMs,completed,skipped,error_code errorCode
       FROM listening_sessions WHERE user_id=? ORDER BY updated_at DESC LIMIT ?`).all(user.id, limit) };
+  });
+  app.get('/api/recent-tracks', async (request, reply) => {
+    const user = requireUser(db, request, reply); if (!user) return;
+    const { limit } = z.object({ limit: z.coerce.number().int().min(1).max(200).default(100) }).parse(request.query);
+    return { tracks: listRecentTracks(db, user.id, limit) };
   });
   app.post('/api/recommendations/feedback', async (request, reply) => {
     const user = requireUser(db, request, reply); if (!user) return;

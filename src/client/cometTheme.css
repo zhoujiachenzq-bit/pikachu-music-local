@@ -211,3 +211,8 @@
   .app-shell[data-tone='comet'][data-background-art='on']::before { content: ''; display: block; position: fixed; z-index: 0; inset: -90px; width: auto; height: auto; border: 0; border-radius: 0; opacity: 1; transform: none; clip-path: none; mask-image: none; mix-blend-mode: normal; pointer-events: none; background: var(--comet-image) 40% 40% / cover no-repeat; filter: blur(48px) saturate(1.3) brightness(.85); }
   .app-shell[data-tone='comet'][data-background-art='on']::after { content: ''; display: block; position: fixed; z-index: 0; inset: 0; width: auto; height: auto; border: 0; opacity: 1; transform: none; pointer-events: none; background: radial-gradient(ellipse 80% 70% at 50% 45%, transparent, #0a1e2c99 100%), linear-gradient(#0a1e2c59, #0a1e2c33 40%, #0a1e2c80); }
 }
+
+/* Desktop lyrics at a readable size; the global 15px suited the small boxed lyrics of the older layouts. */
+@media (min-width: 761px) {
+  .app-shell[data-tone='comet'] .stage-mode-player .lyric-line { font-size: 17px; }
+}
